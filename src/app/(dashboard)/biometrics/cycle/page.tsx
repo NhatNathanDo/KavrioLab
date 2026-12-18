@@ -1019,6 +1019,7 @@ export default function CycleTrackerPage() {
             const todayStr = format(new Date(), 'yyyy-MM-dd');
             return dayStatuses.map(({ dateStr, dayNumber, status: dayStatus }) => {
               const isToday = dateStr === todayStr;
+              const hasSolidBg = dayStatus.isLoggedPeriod || dayStatus.isOvulationDay;
               let dayStyle = 'hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300';
               let probColor = 'text-zinc-400 dark:text-zinc-500';
 
@@ -1030,7 +1031,7 @@ export default function CycleTrackerPage() {
                 probColor = 'text-rose-600 dark:text-rose-400';
               } else if (dayStatus.isFertileWindow) {
                 dayStyle = dayStatus.isOvulationDay
-                  ? 'bg-purple-600 text-white font-bold ring-2 ring-purple-300 rounded-xl shadow-sm'
+                  ? `bg-purple-600 text-white font-bold ${isToday ? '' : 'ring-2 ring-purple-300 '}rounded-xl shadow-sm`
                   : 'bg-purple-500/20 text-purple-400 font-semibold rounded-xl';
                 probColor = dayStatus.isOvulationDay ? 'text-purple-100' : 'text-purple-600 dark:text-purple-400 font-bold';
               } else if (dayStatus.isSafeDay) {
@@ -1048,11 +1049,13 @@ export default function CycleTrackerPage() {
                     setIsSymptomModalOpen(true);
                   }}
                   className={`relative flex flex-col items-center justify-center p-1.5 text-xs transition cursor-pointer h-14 rounded-2xl ${dayStyle} ${
-                    isToday ? 'ring-2 ring-rose-500 dark:ring-rose-400 font-bold z-10 shadow-xs' : ''
+                    isToday
+                      ? 'ring-2 ring-rose-500 dark:ring-rose-400 ring-offset-1 sm:ring-offset-2 ring-offset-white dark:ring-offset-[#0f0f11] font-bold z-10 shadow-xs'
+                      : ''
                   }`}
                 >
                   {isToday && (
-                    <span className="absolute -top-2 px-1.5 py-0.5 text-[8px] font-bold tracking-wider bg-rose-500 text-white rounded-full shadow-xs z-20">
+                    <span className="absolute -top-2 px-1.5 py-0.5 text-[8px] font-bold tracking-wider bg-rose-600 text-white ring-2 ring-white dark:ring-[#0f0f11] rounded-full shadow-xs z-20">
                       {isVi ? 'Hôm nay' : 'Today'}
                     </span>
                   )}
@@ -1062,7 +1065,15 @@ export default function CycleTrackerPage() {
                       title={isVi ? 'Đã ghi triệu chứng' : 'Symptom Logged'}
                     />
                   )}
-                  <span className={`text-sm ${isToday ? 'font-black text-rose-600 dark:text-rose-400' : 'font-semibold'}`}>
+                  <span
+                    className={`text-sm ${
+                      isToday
+                        ? hasSolidBg
+                          ? 'font-black text-white'
+                          : 'font-black text-rose-600 dark:text-rose-400'
+                        : 'font-semibold'
+                    }`}
+                  >
                     {dayNumber}
                   </span>
                   {dayStatus.isOvulationDay ? (
